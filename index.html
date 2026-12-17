@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ontdek jouw profiel: Bewegingsagoog of Leefstijlcoach</title>
+<meta name="claude:search" content="Een interactieve studiekeuzetest met 30 stellingen die laat zien in hoeveel procent de mbo-profielen bewegingsagoog en leefstijlcoach bij je passen. Je beantwoordt per stelling een antwoord op een schaal van 1 tot 5, met korte beloningsmomenten onderweg. Je krijgt daarna een profielkaart met percentages, een uitleg per profiel en tips voor vervolgstappen. Werkt op telefoon en computer, zonder inloggen. Andere namen: uitstroomtest, loopbaanquiz, keuzetest voor mbo-studenten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg0: #0a1311; --bg1: #10201b;
+    --card: rgba(255,255,255,.045); --card-solid: #13231e;
+    --line: rgba(255,255,255,.09); --ink: #f3efe6; --muted: #a7b5ae;
+    --gold: #d6ad63; --gold-2: #f0d28e;
+    --a: #3fc497; --a-deep: #1b7a5b;
+    --b: #a98cf5; --b-deep: #5b3fa3;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--sans); color: var(--ink); line-height: 1.6; min-height: 100vh;
+    background:
+      radial-gradient(900px 520px at 0% -10%, rgba(63,196,151,.16), transparent 60%),
+      radial-gradient(800px 480px at 105% 5%, rgba(169,140,245,.16), transparent 60%),
+      linear-gradient(180deg, var(--bg1), var(--bg0) 60%);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 80px; }
+  .eyebrow { font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  h1, h2 { font-family: var(--serif); font-weight: 700; letter-spacing: -.01em; margin: 0; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* Start */
+  .hero { text-align: center; padding-top: 40px; }
+  .hero h1 { font-size: clamp(2.1rem, 6vw, 3rem); line-height: 1.1; margin: 14px 0 14px; }
+  .hero h1 em { font-style: italic; color: var(--gold-2); font-weight: 500; }
+  .hero .lede { color: var(--muted); font-size: 1.05rem; max-width: 500px; margin: 0 auto 26px; }
+  .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: .85rem; color: var(--muted); }
+  .divider { width: 56px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 auto 28px; }
+
+  /* Buttons */
+  .btn {
+    font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 14px 30px; cursor: pointer; color: #13201b;
+    background: linear-gradient(135deg, var(--gold-2), var(--gold)); box-shadow: 0 10px 30px rgba(214,173,99,.25);
+    transition: transform .15s, box-shadow .15s, filter .15s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(214,173,99,.32); }
+  .btn:active { transform: translateY(0) scale(.99); }
+  .btn.ghost { background: transparent; color: var(--muted); box-shadow: none; padding: 10px 16px; border: 1px solid var(--line); }
+  .btn.ghost:hover { color: var(--ink); border-color: rgba(255,255,255,.2); transform: none; box-shadow: none; }
+  .btn:focus-visible, .answer:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+  .btn[disabled] { opacity: .35; pointer-events: none; }
+
+  /* Quiz */
+  .topline { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 12px; color: var(--muted); font-size: .9rem; }
+  .topline strong { color: var(--ink); font-weight: 600; }
+  .track { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold-2)); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+  .path { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; margin: 22px 0 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); transition: transform .25s, background .25s; }
+  .dot.done { background: var(--ink); border-color: var(--ink); }
+  .dot.current { transform: scale(1.6); border-color: var(--gold-2); background: transparent; box-shadow: 0 0 0 4px rgba(214,173,99,.18); }
+
+  .card {
+    margin-top: 18px; border-radius: 26px; padding: 34px 26px;
+    background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)), var(--card-solid);
+    border: 1px solid var(--line); box-shadow: 0 30px 60px -20px rgba(0,0,0,.5);
+  }
+  .qnum { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .question { font-family: var(--serif); font-size: clamp(1.4rem, 4vw, 1.75rem); line-height: 1.3; margin: 12px 0 26px; min-height: 3.9em; font-weight: 500; }
+  .answers { display: grid; gap: 10px; }
+  .answer {
+    display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; font: inherit; color: var(--ink);
+    padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.02); cursor: pointer;
+    transition: transform .15s, border-color .2s, background .2s;
+  }
+  .answer .n {
+    width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; flex: none;
+    background: rgba(255,255,255,.06); color: var(--muted); transition: background .2s, color .2s;
+  }
+  .answer:hover { transform: translateX(4px); border-color: rgba(214,173,99,.45); }
+  .answer.picked { border-color: var(--gold); background: rgba(214,173,99,.1); }
+  .answer.picked .n { background: var(--gold); color: #13201b; }
+  .scale-hint { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-top: 14px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  .kbd { font-size: .8rem; color: var(--muted); }
+
+  #toast {
+    position: fixed; left: 50%; top: 18px; transform: translate(-50%, -160%); z-index: 10; max-width: calc(100% - 32px);
+    background: rgba(20,34,29,.92); backdrop-filter: blur(8px); color: var(--ink); border: 1px solid rgba(214,173,99,.4);
+    padding: 12px 20px; border-radius: 999px; font-size: .92rem; box-shadow: 0 16px 40px rgba(0,0,0,.45); text-align: center;
+    transition: transform .5s cubic-bezier(.2,.9,.3,1.2);
+  }
+  #toast.show { transform: translate(-50%, 0); }
+
+  /* Result */
+  .res-head { text-align: center; margin: 36px 0 22px; }
+  .res-head h2 { font-size: clamp(1.9rem, 5vw, 2.4rem); }
+  .res-head p { color: var(--muted); margin: 6px 0 0; }
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pcard { border-radius: 24px; padding: 26px 18px; text-align: center; border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .pcard::before { content: ""; position: absolute; inset: 0; opacity: .55; pointer-events: none; }
+  .pcard.a { background: linear-gradient(170deg, rgba(63,196,151,.22), rgba(27,122,91,.12)); }
+  .pcard.b { background: linear-gradient(170deg, rgba(169,140,245,.22), rgba(91,63,163,.12)); }
+  .pcard > * { position: relative; }
+  .pcard .label { font-size: .72rem; letter-spacing: .16em; font-weight: 600; color: var(--muted); }
+  .pcard .pct { font-family: var(--serif); font-size: clamp(2.8rem, 9vw, 3.6rem); font-weight: 700; line-height: 1.05; margin: 6px 0; font-variant-numeric: lining-nums tabular-nums; }
+  .pcard.a .pct { color: var(--a); } .pcard.b .pct { color: var(--b); }
+  .pcard .name { font-weight: 600; font-size: .95rem; }
+  .pcard.winner { box-shadow: 0 0 0 1px currentColor inset, 0 20px 40px -18px rgba(0,0,0,.6); }
+  .bar { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; margin: 22px 0 6px; display: flex; }
+  .bar > div { height: 100%; width: 0; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .bar .ba { background: linear-gradient(90deg, var(--a-deep), var(--a)); }
+  .bar .bb { background: linear-gradient(90deg, var(--b), var(--b-deep)); }
+  .bar-legend { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; }
+
+  .panel { margin-top: 22px; border-radius: 22px; padding: 24px 22px; background: var(--card); border: 1px solid var(--line); }
+  .panel h3 { font-family: var(--serif); font-size: 1.35rem; margin: 0 0 8px; font-weight: 600; }
+  .panel p { margin: 0 0 12px; color: #d8e1dc; }
+  .panel p:last-child { margin-bottom: 0; }
+  .panel ul { margin: 6px 0 0; padding-left: 20px; color: #d8e1dc; }
+  .panel li { margin-bottom: 6px; }
+  .panel .small { font-size: .9rem; color: var(--muted); }
+  .panel a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 14px 44px; color: #d8e1dc; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(214,173,99,.15); color: var(--gold-2); font-weight: 700; font-size: .9rem; }
+  .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 30px 0 0; }
+  .disclaimer { font-size: .85rem; color: var(--muted); margin-top: 26px; text-align: center; }
+  canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (max-width: 460px) { .twin { grid-template-columns: 1fr; } .card { padding: 26px 18px; } }
+</style>
+</head>
+<body>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="wrap">
+
+  <!-- START -->
+  <section class="screen active" id="s-start" aria-labelledby="h-start">
+    <div class="hero">
+      <div class="eyebrow">Studiekeuze · Sport en Bewegen</div>
+      <h1 id="h-start">Welk profiel past<br><em>bij jou?</em></h1>
+      <div class="divider"></div>
+      <p class="lede">Dertig stellingen over hoe je werkt, wat je energie geeft en hoe je jezelf later ziet. Kies per stelling hoe mee je het eens bent. Aan het eind zie je hoeveel jouw antwoorden passen bij <strong>bewegingsagoog</strong> en hoeveel bij <strong>leefstijlcoach</strong>.</p>
+      <div class="chips">
+        <span class="chip">Ca. 5 minuten</span>
+        <span class="chip">Geen goed of fout</span>
+        <span class="chip">Je voortgang wordt bewaard</span>
+      </div>
+      <button class="btn" id="startBtn">Start de test</button>
+      <p id="resumeNote" class="disclaimer" hidden></p>
+    </div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section class="screen" id="s-quiz">
+    <div class="topline">
+      <span><strong id="progressText">Stelling 1</strong> van 30</span>
+      <span id="pctText">0% ingevuld</span>
+    </div>
+    <div class="track"><div class="fill" id="bar"></div></div>
+    <div class="path" id="path" aria-hidden="true"></div>
+
+    <div class="card">
+      <div class="qnum" id="qnum">Stelling 1</div>
+      <p class="question" id="question"></p>
+      <div class="answers" id="answers" role="group" aria-label="Antwoordopties"></div>
+      <div class="scale-hint"><span>Helemaal oneens</span><span>Helemaal eens</span></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn ghost" id="back">← Vorige</button>
+      <span class="kbd">Toetsen 1 t/m 5 werken ook</span>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="s-result" aria-labelledby="h-result">
+    <div class="res-head">
+      <div class="eyebrow">Jouw uitkomst</div>
+      <h2 id="h-result">Je profielkaart</h2>
+      <p>Zo verdelen jouw antwoorden zich over de twee profielen.</p>
+    </div>
+
+    <div class="twin">
+      <div class="pcard a" id="cardA">
+        <div class="label">BEWEGINGSAGOOG</div>
+        <div class="pct" id="pctA">0%</div>
+        <div class="name">Bewegen begeleiden, vaak in zorg en welzijn</div>
+      </div>
+      <div class="pcard b" id="cardB">
+        <div class="label">LEEFSTIJLCOACH</div>
+        <div class="pct" id="pctB">0%</div>
+        <div class="name">Gezond gedrag en welzijn begeleiden</div>
+      </div>
+    </div>
+    <div class="bar" aria-hidden="true"><div class="ba" id="barA"></div><div class="bb" id="barB"></div></div>
+    <div class="bar-legend"><span>Bewegingsagoog</span><span>Leefstijlcoach</span></div>
+
+    <div class="panel" id="verdictPanel"></div>
+    <div class="panel" id="profilePanel"></div>
+    <div class="panel">
+      <h3>Wat betekent dit voor je opleiding?</h3>
+      <p>Bewegingsagoog en leefstijlcoach zijn beide mbo-opleidingen op niveau 4 binnen het kwalificatiedossier Sport en Bewegen. Een niveau 4-diploma geeft in het algemeen toegang tot vervolgopleidingen in het hbo. De duur is meestal drie tot vier jaar, in de bol of de bbl. Opleidingen verschillen per school in aanbod, instroomeisen en praktijkplekken, dus check dit bij de school waar je wilt starten.</p>
+      <p class="small">Meer informatie: <a href="https://www.kiesmbo.nl/opleidingen/zorg-en-welzijn/sport-en-bewegen/bewegingsagoog" target="_blank" rel="noopener">bewegingsagoog</a> en <a href="https://www.kiesmbo.nl/opleidingen/zorg-en-welzijn/sport-en-bewegen/leefstijlcoach" target="_blank" rel="noopener">leefstijlcoach</a> op Kies MBO.</p>
+    </div>
+    <div class="panel">
+      <h3>Hoe ga je verder?</h3>
+      <ol class="steps">
+        <li>Lees de uitleg hierboven nog een keer en let op wat je het meest aanspreekt.</li>
+        <li>Bespreek je uitkomst met je mentor of studieloopbaancoach. Vraag ook waarom de percentages zo uitvielen.</li>
+        <li>Bezoek de open dag of een proefles van de opleiding die je interesseert, en stel de vragen die voor jou belangrijk zijn.</li>
+      </ol>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost" id="review">Antwoorden bekijken</button>
+      <button class="btn" id="restart">Opnieuw doen</button>
+    </div>
+    <p class="disclaimer">Deze test geeft een indicatie en is geen gevalideerd advies. Je antwoorden zeggen iets over je voorkeuren op dit moment, niet over wat je later moet kiezen.</p>
+  </section>
+
+</div>
+
+<script>
+  // Profiel A = bewegingsagoog, profiel B = leefstijlcoach. Elk profiel telt 15 stellingen, door elkaar gemengd.
+  const QUESTIONS = [
+    { p: "A", q: "Ik word blij van een training die fysiek zwaar is." },
+    { p: "B", q: "Ik vind het interessant waarom mensen ongezonde gewoontes hebben." },
+    { p: "A", q: "Ik wil graag weten hoe het lichaam reageert op inspanning." },
+    { p: "B", q: "Ik kan goed luisteren naar mensen die met persoonlijke problemen zitten." },
+    { p: "A", q: "Ik vind het leuk om mensen bewegingsoefeningen te laten uitvoeren en corrigeren." },
+    { p: "B", q: "Ik wil mensen helpen met gezonder eten, slapen en ontspannen." },
+    { p: "A", q: "Ik zou graag mensen met een beperking, ouderen of kinderen helpen bewegen." },
+    { p: "B", q: "Ik vind gespreksvoering en motiverende gesprekken leuk om te doen." },
+    { p: "A", q: "Ik heb interesse in anatomie en bewegingsleer." },
+    { p: "B", q: "Ik let zelf op mijn eigen voeding en slaappatroon." },
+    { p: "A", q: "Ik vind het belangrijk dat mensen fysiek sterker of fitter worden." },
+    { p: "B", q: "Ik vind dat een gezonde levensstijl meer is dan alleen fysiek fit zijn." },
+    { p: "A", q: "Ik vind het mooi om beweging in te zetten bij behandeling of revalidatie." },
+    { p: "B", q: "Ik vind het leuk om mensen te helpen doelen te stellen en te behalen." },
+    { p: "A", q: "Ik zie mezelf later als personal trainer werken." },
+    { p: "B", q: "Ik vind stress en welzijn net zo belangrijk als fitheid." },
+    { p: "A", q: "Ik zie mezelf later als bewegingsagoog werken." },
+    { p: "B", q: "Ik vind het interessant hoe gedrag verandert." },
+    { p: "A", q: "Ik ben graag actief en beweeg veel in mijn vrije tijd." },
+    { p: "B", q: "Ik zou graag groepsworkshops over gezondheid geven." },
+    { p: "A", q: "Ik wil liever bezig zijn met het lichaam dan met gedrag of gesprekken." },
+    { p: "B", q: "Ik kan goed omgaan met mensen die weerstand hebben tegen verandering." },
+    { p: "A", q: "Ik vind het interessant hoe spieren en gewrichten samenwerken." },
+    { p: "B", q: "Ik vind het leuk om informatie over voeding of gezondheid uit te leggen." },
+    { p: "A", q: "Ik vind het leuk om groepslessen te geven met energie en muziek." },
+    { p: "B", q: "Ik vind het belangrijk dat mensen zich prettig voelen bij hun keuzes." },
+    { p: "A", q: "Ik wil later werken in de zorg of in een revalidatiecentrum." },
+    { p: "B", q: "Ik zie mezelf later als leefstijlcoach werken." },
+    { p: "A", q: "Ik werk graag met meetresultaten zoals kracht, conditie en snelheid." },
+    { p: "B", q: "Ik vind het leuk gezondheidsproblemen vanuit een breder perspectief te bekijken." }
+  ];
+
+  const LABELS = ["Helemaal oneens", "Oneens", "Neutraal", "Eens", "Helemaal eens"];
+  const MILESTONES = {
+    1:  "Let's go. Je eerste antwoord staat erin.",
+    5:  "Mooi begin. Je profiel krijgt vorm.",
+    10: "Een derde is klaar. Je antwoorden zeggen al iets.",
+    15: "Halverwege. Nog 15 stellingen.",
+    20: "Bijna klaar, nog 10.",
+    25: "Nog 5. Je bent er bijna."
+  };
+  const STORE_KEY = "studiekeuze-v3";
+  const N = QUESTIONS.length;
+
+  const $ = id => document.getElementById(id);
+  let current = 0;
+  let answers = new Array(N).fill(null);
+  let busy = false;
+
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ current, answers })); } catch (e) {} }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (d && Array.isArray(d.answers) && d.answers.length === N) return d;
+    } catch (e) {}
+    return null;
+  }
+  function clearSave() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+  function show(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2300);
+  }
+
+  const answeredCount = () => answers.filter(v => v !== null).length;
+  const allAnswered = () => answeredCount() === N;
+
+  function buildPath() {
+    const path = $("path");
+    path.innerHTML = "";
+    for (let i = 0; i < N; i++) {
+      const d = document.createElement("span");
+      d.className = "dot";
+      path.appendChild(d);
+    }
+  }
+
+  // Bolletjes krijgen één neutrale kleur, zodat je niet ziet welk profiel een stelling telt.
+  function renderQuiz() {
+    const done = answeredCount();
+    $("progressText").textContent = `Stelling ${current + 1}`;
+    $("pctText").textContent = Math.round((done / N) * 100) + "% ingevuld";
+    $("bar").style.width = (done / N) * 100 + "%";
+    $("qnum").textContent = `Stelling ${current + 1}`;
+    $("question").textContent = QUESTIONS[current].q;
+    $("back").disabled = current === 0;
+
+    document.querySelectorAll("#path .dot").forEach((d, i) => {
+      d.className = "dot" + (answers[i] !== null ? " done" : "") + (i === current ? " current" : "");
+    });
+
+    const box = $("answers");
+    box.innerHTML = "";
+    LABELS.forEach((label, idx) => {
+      const val = idx + 1;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "answer" + (answers[current] === val ? " picked" : "");
+      b.innerHTML = `<span class="n">${val}</span><span>${label}</span>`;
+      b.addEventListener("click", () => pick(val));
+      box.appendChild(b);
+    });
+  }
+
+  function pick(val) {
+    if (busy) return;
+    answers[current] = val;
+    save();
+    renderQuiz();
+    busy = true;
+    setTimeout(() => {
+      busy = false;
+      const count = answeredCount();
+      if (MILESTONES[count] && !allAnswered()) toast(MILESTONES[count]);
+      if (allAnswered()) { finish(); return; }
+      current = nextUnanswered(current);
+      renderQuiz();
+      save();
+    }, 340);
+  }
+
+  function nextUnanswered(from) {
+    for (let i = from + 1; i < N; i++) if (answers[i] === null) return i;
+    for (let i = 0; i < N; i++) if (answers[i] === null) return i;
+    return Math.min(from + 1, N - 1);
+  }
+
+  function goBack() { if (current > 0) { current--; renderQuiz(); save(); } }
+
+  function scores() {
+    let a = 0, b = 0;
+    QUESTIONS.forEach((item, i) => { if (item.p === "A") a += answers[i]; else b += answers[i]; });
+    return { a, b };
+  }
+
+  const TEXT = {
+    A: {
+      name: "bewegingsagoog",
+      what: `<p>Een bewegingsagoog begeleidt mensen bij bewegen en sport, vaak als onderdeel van zorg of welzijn. Denk aan mensen met een beperking, ouderen, kinderen met extra ondersteuning of mensen die na een blessure of ziekte weer willen bewegen.</p>
+             <p>In de opleiding leer je beweegprogramma's opstellen en uitvoeren, bewegingen aanleren en corrigeren, en let je op veiligheid, belastbaarheid en de voortgang van de deelnemer. Ook leer je hoe je het lichaam begrijpt, van spieren en gewrichten tot de reactie op inspanning.</p>`,
+      fits: `<p>Dit profiel past bij jou als je energie krijgt van bewegen en van zien hoe mensen fysiek vooruitgaan. Je vindt het vaak prettig om met concrete doelen en meetbare resultaten te werken, en je bent niet bang om fysiek actief te zijn in je werk.</p>`,
+      works: `<p>Afgestudeerden werken volgens de opleidingsinformatie onder meer in de gehandicaptenzorg, de ouderenzorg, de jeugdhulp en revalidatiecentra. Ook sportaanbieders en gemeentelijke beweegprogramma's kunnen werkgevers zijn.</p>`
+    },
+    B: {
+      name: "leefstijlcoach",
+      what: `<p>Een leefstijlcoach helpt mensen gezonder te leven op het gebied van voeding, beweging, stress, ontspanning en slaap. Dat doe je vooral met gesprekken, het samen stellen van doelen en het begeleiden van veranderingen in gewoontes.</p>
+             <p>In de opleiding leer je gedrag en motivatie begrijpen, gesprekstechnieken gebruiken en gezondheid vanuit een breed perspectief bekijken. Je werkt daarnaast met sportieve en leefstijlonderdelen, zodat je ook praktisch weet hoe beweging werkt.</p>`,
+      fits: `<p>Dit profiel past bij jou als je belangstelling hebt voor waarom mensen doen wat ze doen, en je het mooi vindt om iemand te helpen bij een verandering. Je let op welzijn naast fitheid en je vindt het prettig om informatie over gezondheid uit te leggen.</p>`,
+      works: `<p>Leefstijlcoaches werken in de sport, in wijkteams en welzijnsorganisaties, bij zorgaanbieders en bij gemeentelijke gezondheidsprojecten. Ook als zelfstandige is het mogelijk, al is de markt daar per regio verschillend.</p>`
+    }
+  };
+
+  function finish() {
+    const { a, b } = scores();
+    const pctA = Math.round((a / (a + b)) * 100);
+    const pctB = 100 - pctA;
+    const diff = Math.abs(pctA - pctB);
+    const lead = pctA >= pctB ? "A" : "B";
+    const other = lead === "A" ? "B" : "A";
+
+    show("s-result");
+    countUp($("pctA"), pctA);
+    countUp($("pctB"), pctB);
+    $("barA").style.width = pctA + "%";
+    $("barB").style.width = pctB + "%";
+    $("cardA").classList.toggle("winner", lead === "A");
+    $("cardB").classList.toggle("winner", lead === "B");
+
+    let headline, body;
+    if (diff <= 9) {
+      headline = "Je past bij beide profielen";
+      body = `<p>Je antwoorden liggen dicht bij elkaar. Dat betekent dat je beide kanten interessant vindt, of dat je nog niet precies weet wat je het liefst doet. Dat is niet vreemd op dit moment in je opleiding.</p>
+              <p>Veel coaches werken juist op het raakvlak van bewegen en gedrag. Bespreek met je mentor welke kant je het meest aanspreekt, en welke opleiding dat raakvlak het sterkst aanbiedt.</p>`;
+    } else if (diff <= 19) {
+      headline = `Een lichte voorkeur voor ${TEXT[lead].name} (${lead === "A" ? pctA : pctB}%)`;
+      body = `<p>Je antwoorden hellen iets meer naar ${TEXT[lead].name} over, maar het verschil is niet groot. Je kunt je ook goed in ${TEXT[other].name} vinden.</p>
+              <p>Gebruik deze uitslag als startpunt voor een gesprek, niet als eindoordeel.</p>`;
+    } else {
+      headline = `Duidelijke voorkeur voor ${TEXT[lead].name} (${lead === "A" ? pctA : pctB}%)`;
+      body = `<p>Je antwoorden passen duidelijk beter bij ${TEXT[lead].name} dan bij ${TEXT[other].name}. Dat geeft een sterke aanwijzing over waar je energie van krijgt.</p>
+              <p>Let er wel op dat dit een momentopname is. Vraag je mentor of je antwoorden kloppen met wat je echt in je werk wilt doen.</p>`;
+    }
+    $("verdictPanel").innerHTML = `<h3>${headline}</h3>${body}`;
+
+    $("profilePanel").innerHTML = `
+      <h3>Wat houdt ${TEXT[lead].name} in?</h3>
+      ${TEXT[lead].what}
+      ${TEXT[lead].fits}
+      <p class="small">Waar je terecht kunt komen:</p>
+      ${TEXT[lead].works}
+      <h3 style="margin-top:22px">En ${TEXT[other].name}?</h3>
+      ${TEXT[other].what}
+      <p class="small">Het andere profiel laat zien welke kant je minder aanspreekt, en kan je helpen een keuze te onderbouwen.</p>`;
+
+    clearSave();
+    confetti();
+  }
+
+  function countUp(el, target) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = target + "%"; return; }
+    const start = performance.now(), dur = 1100;
+    const tick = now => {
+      const t = Math.min(1, (now - start) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3))) + "%";
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = $("confetti"), ctx = c.getContext("2d");
+    c.width = innerWidth; c.height = innerHeight;
+    const colors = ["#d6ad63", "#f0d28e", "#3fc497", "#a98cf5", "#ffffff"];
+    const parts = Array.from({ length: 110 }, () => ({
+      x: c.width / 2 + (Math.random() - .5) * 180, y: c.height * .3,
+      vx: (Math.random() - .5) * 9, vy: -Math.random() * 10 - 4,
+      s: Math.random() * 7 + 4, r: Math.random() * 6, col: colors[(Math.random() * colors.length) | 0]
+    }));
+    let frames = 0;
+    (function step() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      parts.forEach(p => {
+        p.vy += .25; p.x += p.vx; p.y += p.vy; p.r += .2;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+      });
+      if (++frames < 160) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
+    })();
+  }
+
+  $("startBtn").addEventListener("click", () => {
+    const saved = load();
+    if (saved) { answers = saved.answers; current = nextUnanswered(-1); }
+    buildPath(); renderQuiz(); show("s-quiz");
+    if (saved && answeredCount() > 0) toast("Welkom terug. Je gaat verder waar je gebleven was.");
+  });
+  $("back").addEventListener("click", goBack);
+  $("review").addEventListener("click", () => { buildPath(); renderQuiz(); show("s-quiz"); });
+  $("restart").addEventListener("click", () => {
+    answers = new Array(N).fill(null); current = 0; clearSave();
+    buildPath(); renderQuiz(); show("s-quiz");
+  });
+  document.addEventListener("keydown", e => {
+    if (!$("s-quiz").classList.contains("active")) return;
+    if (/^[1-5]$/.test(e.key)) pick(Number(e.key));
+    else if (e.key === "ArrowLeft" || e.key === "Backspace") goBack();
+  });
+
+  const saved = load();
+  if (saved && saved.answers.some(v => v !== null) && saved.answers.some(v => v === null)) {
+    const n = saved.answers.filter(v => v !== null).length;
+    $("resumeNote").hidden = false;
+    $("resumeNote").textContent = `Je hebt al ${n} van ${N} stellingen beantwoord. Je kunt verder gaan waar je was.`;
+    $("startBtn").textContent = "Ga verder";
+  }
+  buildPath();
+</script>
+</body>
+</html>
