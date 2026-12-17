@@ -186,6 +186,7 @@
 
     <div class="nav">
       <button class="btn ghost" id="back">← Vorige</button>
+      <button class="btn" id="toResult" hidden>Bekijk uitslag</button>
       <span class="kbd">Toets 1 of 2 werkt ook</span>
     </div>
   </section>
@@ -265,7 +266,7 @@
     { a: "Een training inrichten voor een groep met concrete fysieke doelen.", b: "Een groep begeleiden naar een gezondere leefstijl in de wijk." },
     { a: "Een bewegingsprobleem analyseren en daar een oplossing voor bedenken.", b: "Een gedragsprobleem analyseren en daar een plan voor bedenken." },
     { a: "Aan de slag gaan in de revalidatie of de ouderenzorg.", b: "Aan de slag gaan in een welzijnsorganisatie of een gezondheidsproject van de gemeente." },
-    { a: "Een fitnesstraining leiden die iedereen fysiek uitdaagt.", b: "Een programma leiden dat mensen helpt om hun stress te verminderen." },
+    { a: "Ik zie mezelf later als personal trainer die klanten individueel begeleidt in de sportzaal.", b: "Ik zie mezelf later als leefstijlcoach die mensen begeleidt bij gewoontes en welzijn." },
     { a: "Een oefenprogramma bedenken voor iemand die na een operatie weer wil bewegen.", b: "Een plan bedenken voor iemand die na een burn-out weer wil werken." },
     { a: "Fysieke prestaties en belastbaarheid centraal zetten in het programma.", b: "Gezond gedrag en welzijn centraal zetten in het programma." },
     { a: "Een trainer zijn die mensen fysiek helpt verbeteren.", b: "Een coach zijn die mensen helpt hun leefstijl te veranderen." },
@@ -274,7 +275,7 @@
 
   const N = PAIRS.length; // 30
   const MILESTONES = {
-    1:  "Let's go. Je eerste keuze staat erin.",
+    1:  "Goed begonnen. Je eerste keuze staat erin.",
     5:  "Mooi begin. Je profiel krijgt vorm.",
     10: "Een derde is klaar. Je keuzes zeggen al iets.",
     15: "Halverwege. Nog 15 keuzes.",
@@ -379,6 +380,7 @@
     $("bar").style.width = (done / N) * 100 + "%";
     $("qnum").textContent = `Keuze ${current + 1}`;
     $("back").disabled = current === 0;
+    $("toResult").hidden = !allAnswered();
 
     document.querySelectorAll("#path .dot").forEach((d, i) => {
       d.className = "dot" + (picks[i] !== null ? " done" : "") + (i === current ? " current" : "");
@@ -541,6 +543,7 @@
     if (saved && answeredCount() > 0) toast("Welkom terug. Je gaat verder waar je gebleven was.");
   });
   $("back").addEventListener("click", goBack);
+  $("toResult").addEventListener("click", () => { if (allAnswered()) finish(); });
   $("review").addEventListener("click", () => { buildPath(); renderQuiz(); show("s-quiz"); });
   $("restart").addEventListener("click", () => {
     picks = new Array(N).fill(null); current = 0; lastScores = null; clearSave();
