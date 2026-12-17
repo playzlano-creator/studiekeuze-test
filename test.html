@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ontdek jouw profiel: Bewegingsagoog of Leefstijlcoach</title>
-<meta name="claude:search" content="Een interactieve studiekeuzetest met 30 stellingen die laat zien in hoeveel procent de mbo-profielen bewegingsagoog en leefstijlcoach bij je passen. Na afloop krijg je een profielkaart met een uitleg per profiel, werkvelden en links naar meer informatie over de opleidingen. Werkt op telefoon en computer, zonder inloggen. Andere namen: uitstroomtest, loopbaanquiz, keuzetest voor mbo-studenten.">
+<meta name="claude:search" content="Een interactieve studiekeuzetest met 30 keuzes tussen twee werksituaties, die laat zien in hoeveel procent de mbo-profielen bewegingsagoog en leefstijlcoach bij je passen. Na afloop krijg je een profielkaart met een uitleg per profiel, werkvelden en links naar meer informatie over de opleidingen. Werkt op telefoon en computer, zonder inloggen. Andere namen: uitstroomtest, loopbaanquiz, keuzetest voor mbo-studenten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@
   .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(214,173,99,.32); }
   .btn.ghost { background: transparent; color: var(--muted); box-shadow: none; padding: 10px 16px; border: 1px solid var(--line); }
   .btn.ghost:hover { color: var(--ink); border-color: rgba(255,255,255,.2); transform: none; box-shadow: none; }
-  .btn:focus-visible, .answer:focus-visible, .pcard:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+  .btn:focus-visible, .choice:focus-visible, .pcard:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
   .btn[disabled] { opacity: .35; pointer-events: none; }
 
   /* Quiz */
@@ -67,26 +67,23 @@
   .dot.current { transform: scale(1.6); border-color: var(--gold-2); background: transparent; box-shadow: 0 0 0 4px rgba(214,173,99,.18); }
 
   .card {
-    margin-top: 18px; border-radius: 26px; padding: 34px 26px;
+    margin-top: 18px; border-radius: 26px; padding: 30px 24px;
     background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)), var(--card-solid);
     border: 1px solid var(--line); box-shadow: 0 30px 60px -20px rgba(0,0,0,.5);
   }
   .qnum { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
-  .question { font-family: var(--serif); font-size: clamp(1.4rem, 4vw, 1.75rem); line-height: 1.3; margin: 12px 0 26px; min-height: 3.9em; font-weight: 500; }
-  .answers { display: grid; gap: 10px; }
-  .answer {
-    display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; font: inherit; color: var(--ink);
-    padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.02); cursor: pointer;
+  .prompt { font-family: var(--serif); font-size: clamp(1.25rem, 3.6vw, 1.5rem); line-height: 1.3; margin: 10px 0 22px; font-weight: 500; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choice {
+    font: inherit; color: var(--ink); text-align: left; cursor: pointer; border-radius: 18px; padding: 20px 18px; min-height: 150px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.025); display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     transition: transform .15s, border-color .2s, background .2s;
   }
-  .answer .n {
-    width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; flex: none;
-    background: rgba(255,255,255,.06); color: var(--muted); transition: background .2s, color .2s;
-  }
-  .answer:hover { transform: translateX(4px); border-color: rgba(214,173,99,.45); }
-  .answer.picked { border-color: var(--gold); background: rgba(214,173,99,.1); }
-  .answer.picked .n { background: var(--gold); color: #13201b; }
-  .scale-hint { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-top: 14px; }
+  .choice:hover { transform: translateY(-3px); border-color: rgba(214,173,99,.5); }
+  .choice .tag { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .choice .text { font-size: 1rem; line-height: 1.45; }
+  .choice.picked { border-color: var(--gold); background: rgba(214,173,99,.12); }
+  .or { align-self: center; font-family: var(--serif); color: var(--muted); font-style: italic; }
   .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
   .kbd { font-size: .8rem; color: var(--muted); }
 
@@ -132,7 +129,6 @@
   .panel ul { margin: 6px 0 0; padding-left: 20px; color: #d8e1dc; }
   .panel li { margin-bottom: 8px; }
   .panel .small { font-size: .9rem; color: var(--muted); }
-  .panel a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
   .score-tag { display: inline-block; font-size: .85rem; padding: 4px 12px; border-radius: 999px; margin-bottom: 4px; }
   .score-tag.a { background: rgba(63,196,151,.15); color: var(--a); }
   .score-tag.b { background: rgba(169,140,245,.15); color: var(--b); }
@@ -147,7 +143,7 @@
   canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  @media (max-width: 460px) { .twin { grid-template-columns: 1fr; } .card { padding: 26px 18px; } }
+  @media (max-width: 520px) { .choices { grid-template-columns: 1fr; } .or { display: none; } .twin { grid-template-columns: 1fr; } .card { padding: 24px 18px; } }
 </style>
 </head>
 <body>
@@ -162,7 +158,7 @@
       <div class="eyebrow">Studiekeuze · Sport en Bewegen</div>
       <h1 id="h-start">Welk profiel past<br><em>bij jou?</em></h1>
       <div class="divider"></div>
-      <p class="lede">Dertig stellingen over hoe je werkt, wat je energie geeft en hoe je jezelf later ziet. Kies per stelling hoe mee je het eens bent. Aan het eind zie je hoeveel jouw antwoorden passen bij <strong>bewegingsagoog</strong> en hoeveel bij <strong>leefstijlcoach</strong>.</p>
+      <p class="lede">Dertig keuzes tussen twee werksituaties. Kies steeds de situatie die het meest bij jou past. Aan het eind zie je hoeveel procent van je keuzes bij <strong>bewegingsagoog</strong> hoort en hoeveel bij <strong>leefstijlcoach</strong>.</p>
       <div class="chips">
         <span class="chip">Ca. 5 minuten</span>
         <span class="chip">Geen goed of fout</span>
@@ -176,22 +172,21 @@
   <!-- QUESTIONS -->
   <section class="screen" id="s-quiz">
     <div class="topline">
-      <span><strong id="progressText">Stelling 1</strong> van 30</span>
+      <span><strong id="progressText">Keuze 1</strong> van 30</span>
       <span id="pctText">0% ingevuld</span>
     </div>
     <div class="track"><div class="fill" id="bar"></div></div>
     <div class="path" id="path" aria-hidden="true"></div>
 
     <div class="card">
-      <div class="qnum" id="qnum">Stelling 1</div>
-      <p class="question" id="question"></p>
-      <div class="answers" id="answers" role="group" aria-label="Antwoordopties"></div>
-      <div class="scale-hint"><span>Helemaal oneens</span><span>Helemaal eens</span></div>
+      <div class="qnum" id="qnum">Keuze 1</div>
+      <p class="prompt">Welke situatie past het meest bij jou?</p>
+      <div class="choices" id="choices" role="group" aria-label="Kies een situatie"></div>
     </div>
 
     <div class="nav">
       <button class="btn ghost" id="back">← Vorige</button>
-      <span class="kbd">Toetsen 1 t/m 5 werken ook</span>
+      <span class="kbd">Toets 1 of 2 werkt ook</span>
     </div>
   </section>
 
@@ -233,65 +228,64 @@
     </div>
 
     <div class="actions">
-      <button class="btn ghost" id="review">Antwoorden bekijken</button>
+      <button class="btn ghost" id="review">Keuzes bekijken</button>
       <button class="btn" id="restart">Opnieuw doen</button>
     </div>
-    <p class="disclaimer">Deze test geeft een indicatie en is geen gevalideerd advies. Je antwoorden zeggen iets over je voorkeuren op dit moment, niet over wat je later moet kiezen.</p>
+    <p class="disclaimer">Deze test geeft een indicatie en is geen gevalideerd advies. Je keuzes zeggen iets over je voorkeuren op dit moment, niet over wat je later moet kiezen.</p>
   </section>
 
 </div>
 
 <script>
-  // Profiel A = bewegingsagoog, profiel B = leefstijlcoach. Elk profiel telt 15 stellingen, door elkaar gemengd.
-  const QUESTIONS = [
-    { p: "A", q: "Ik word blij van een training die fysiek zwaar is." },
-    { p: "B", q: "Ik vind het interessant waarom mensen ongezonde gewoontes hebben." },
-    { p: "A", q: "Ik wil graag weten hoe het lichaam reageert op inspanning." },
-    { p: "B", q: "Ik kan goed luisteren naar mensen die met persoonlijke problemen zitten." },
-    { p: "A", q: "Ik vind het leuk om mensen bewegingsoefeningen te laten uitvoeren en corrigeren." },
-    { p: "B", q: "Ik wil mensen helpen met gezonder eten, slapen en ontspannen." },
-    { p: "A", q: "Ik zou graag mensen met een beperking, ouderen of kinderen helpen bewegen." },
-    { p: "B", q: "Ik vind gespreksvoering en motiverende gesprekken leuk om te doen." },
-    { p: "A", q: "Ik heb interesse in anatomie en bewegingsleer." },
-    { p: "B", q: "Ik let zelf op mijn eigen voeding en slaappatroon." },
-    { p: "A", q: "Ik vind het belangrijk dat mensen fysiek sterker of fitter worden." },
-    { p: "B", q: "Ik vind dat een gezonde levensstijl meer is dan alleen fysiek fit zijn." },
-    { p: "A", q: "Ik vind het mooi om beweging in te zetten bij behandeling of revalidatie." },
-    { p: "B", q: "Ik vind het leuk om mensen te helpen doelen te stellen en te behalen." },
-    { p: "A", q: "Ik zie mezelf later als personal trainer werken." },
-    { p: "B", q: "Ik vind stress en welzijn net zo belangrijk als fitheid." },
-    { p: "A", q: "Ik zie mezelf later als bewegingsagoog werken." },
-    { p: "B", q: "Ik vind het interessant hoe gedrag verandert." },
-    { p: "A", q: "Ik ben graag actief en beweeg veel in mijn vrije tijd." },
-    { p: "B", q: "Ik zou graag groepsworkshops over gezondheid geven." },
-    { p: "A", q: "Ik wil liever bezig zijn met het lichaam dan met gedrag of gesprekken." },
-    { p: "B", q: "Ik kan goed omgaan met mensen die weerstand hebben tegen verandering." },
-    { p: "A", q: "Ik vind het interessant hoe spieren en gewrichten samenwerken." },
-    { p: "B", q: "Ik vind het leuk om informatie over voeding of gezondheid uit te leggen." },
-    { p: "A", q: "Ik vind het leuk om groepslessen te geven met energie en muziek." },
-    { p: "B", q: "Ik vind het belangrijk dat mensen zich prettig voelen bij hun keuzes." },
-    { p: "A", q: "Ik wil later werken in de zorg of in een revalidatiecentrum." },
-    { p: "B", q: "Ik zie mezelf later als leefstijlcoach werken." },
-    { p: "A", q: "Ik werk graag met meetresultaten zoals kracht, conditie en snelheid." },
-    { p: "B", q: "Ik vind het leuk gezondheidsproblemen vanuit een breder perspectief te bekijken." }
+  // Elke keuze is een paar situaties: één voor bewegingsagoog (A) en één voor leefstijlcoach (B).
+  // Je kiest er steeds één. Aan de kant (links of rechts) is te zien welke situatie A of B is; die wisselt per paar.
+  const PAIRS = [
+    { a: "Een groep ouderen begeleiden bij een bewegingsles en zien hoe hun mobiliteit verbetert.", b: "Een persoonlijk gesprek voeren met iemand die steeds stopt met zijn gezonde routine, en samen uitzoeken waarom." },
+    { a: "Een trainingsschema opstellen op basis van meetresultaten zoals kracht en conditie.", b: "Samen met iemand een plan maken voor slaap, voeding en stress." },
+    { a: "Uitleggen welke spieren actief zijn bij een oefening en hoe je die goed uitvoert.", b: "Uitleggen waarom gewoontes zo moeilijk te veranderen zijn en hoe je dat aanpakt." },
+    { a: "Iemand met een beperking helpen om een bewegingspatroon veilig aan te leren.", b: "Iemand helpen om zijn stressniveau in de dagelijkse drukte te verlagen." },
+    { a: "Een revalidatietraject ondersteunen na een blessure of operatie.", b: "Een workshop geven over gezonde voeding voor bewoners van een wijk." },
+    { a: "Een groepsles leiden waarin iedereen zijn eigen fysieke grenzen leert kennen.", b: "Een gesprek voeren over de waarden en motivatie van een deelnemer." },
+    { a: "De fysieke vooruitgang van een deelnemer bijhouden met testen zoals kracht en uithoudingsvermogen.", b: "Het welzijn van een deelnemer volgen aan de hand van de doelen en het gevoel dat hij zelf aangeeft." },
+    { a: "Een beweegprogramma op maat maken voor een kind met een motorische achterstand.", b: "Samen met een jongere werken aan betere slaap en minder schermtijd." },
+    { a: "Werken in een sportomgeving waar techniek en prestatie centraal staan.", b: "Werken in een wijkteam waar gedrag en gezondheid centraal staan." },
+    { a: "Oefeningen voordoen en de uitvoering van een cliënt corrigeren.", b: "Motiverende gespreksvoering gebruiken om iemand te helpen een keuze te maken." },
+    { a: "Een fysieke test afnemen en de uitslag uitleggen aan een deelnemer.", b: "Een persoonlijk gezondheidsdoel afspreken en de voortgang met iemand bespreken." },
+    { a: "Een beweegprogramma ontwerpen voor mensen die in een verzorgingshuis wonen.", b: "Een cursus stressmanagement geven aan jongeren." },
+    { a: "Met een klant trainen in de sportzaal en de techniek stap voor stap verbeteren.", b: "Een klant helpen zijn eetgewoonten te veranderen zonder dat hij zich beperkt voelt." },
+    { a: "Anatomie gebruiken om te begrijpen waarom een blessure is ontstaan.", b: "Gedragspsychologie gebruiken om te begrijpen waarom iemand een gewoonte niet loslaat." },
+    { a: "Een cliënt helpen met bewegingsbeperkingen in het dagelijks leven.", b: "Een cliënt helpen met mentale weerbaarheid en een goed gevoel over zichzelf." },
+    { a: "Samenwerken met fysiotherapeuten en artsen om beweegadvies te geven.", b: "Samenwerken met een huisarts en een diëtist over leefstijl en gedrag." },
+    { a: "Een sportteam begeleiden met fysieke training en conditieopbouw.", b: "Een sportteam begeleiden bij mentale weerbaarheid, herstel en balans." },
+    { a: "Een cursus bewegen geven aan mensen met een chronische aandoening.", b: "Een cursus gezond leven geven aan mensen die hun gewicht willen verminderen." },
+    { a: "Zien hoe het lichaam reageert op zware inspanning en het programma daarop aanpassen.", b: "Zien hoe iemands gedrag reageert op een nieuwe gewoonte en het plan daarop aanpassen." },
+    { a: "Een deelnemer leren een oefening veilig en correct uit te voeren.", b: "Een deelnemer helpen een gezonder dagritme te vinden." },
+    { a: "Een kind helpen met coördinatie en motoriek.", b: "Een tiener helpen met een gezonder eetpatroon." },
+    { a: "Een beweegprogramma evalueren aan de hand van harde gegevens.", b: "Een coachingtraject evalueren aan de hand van verhalen en persoonlijke voortgang." },
+    { a: "Een training inrichten voor een groep met concrete fysieke doelen.", b: "Een groep begeleiden naar een gezondere leefstijl in de wijk." },
+    { a: "Een bewegingsprobleem analyseren en daar een oplossing voor bedenken.", b: "Een gedragsprobleem analyseren en daar een plan voor bedenken." },
+    { a: "Aan de slag gaan in de revalidatie of de ouderenzorg.", b: "Aan de slag gaan in een welzijnsorganisatie of een gezondheidsproject van de gemeente." },
+    { a: "Een fitnesstraining leiden die iedereen fysiek uitdaagt.", b: "Een programma leiden dat mensen helpt om hun stress te verminderen." },
+    { a: "Een oefenprogramma bedenken voor iemand die na een operatie weer wil bewegen.", b: "Een plan bedenken voor iemand die na een burn-out weer wil werken." },
+    { a: "Fysieke prestaties en belastbaarheid centraal zetten in het programma.", b: "Gezond gedrag en welzijn centraal zetten in het programma." },
+    { a: "Een trainer zijn die mensen fysiek helpt verbeteren.", b: "Een coach zijn die mensen helpt hun leefstijl te veranderen." },
+    { a: "Mensen fysiek laten bewegen en daarbij de veiligheid bewaken.", b: "Mensen laten nadenken over hun keuzes en de gevolgen daarvan." }
   ];
 
-  const LABELS = ["Helemaal oneens", "Oneens", "Neutraal", "Eens", "Helemaal eens"];
+  const N = PAIRS.length; // 30
   const MILESTONES = {
-    1:  "Let's go. Je eerste antwoord staat erin.",
+    1:  "Let's go. Je eerste keuze staat erin.",
     5:  "Mooi begin. Je profiel krijgt vorm.",
-    10: "Een derde is klaar. Je antwoorden zeggen al iets.",
-    15: "Halverwege. Nog 15 stellingen.",
+    10: "Een derde is klaar. Je keuzes zeggen al iets.",
+    15: "Halverwege. Nog 15 keuzes.",
     20: "Bijna klaar, nog 10.",
     25: "Nog 5. Je bent er bijna."
   };
-  const STORE_KEY = "studiekeuze-v4";
-  const N = QUESTIONS.length;
+  const STORE_KEY = "studiekeuze-v5";
 
   const PROFILE = {
     A: {
       name: "bewegingsagoog",
-      short: "Bewegen begeleiden, vaak in zorg en welzijn",
       what: `<p>Een bewegingsagoog begeleidt mensen bij bewegen en sport, vaak als onderdeel van zorg of welzijn. Denk aan mensen met een beperking, ouderen, kinderen met extra ondersteuning of mensen die na een blessure of ziekte weer willen bewegen.</p>
              <p>In de opleiding leer je beweegprogramma's opstellen en uitvoeren, bewegingen aanleren en corrigeren, en let je op veiligheid, belastbaarheid en de voortgang van de deelnemer. Je leert ook hoe het lichaam werkt, van spieren en gewrichten tot de reactie op inspanning.</p>`,
       fits: `<p>Dit profiel past bij jou als je energie krijgt van bewegen en van zien hoe mensen fysiek vooruitgaan. Je werkt graag met concrete doelen en meetbare resultaten, en je vindt het prettig om fysiek actief te zijn in je werk.</p>`,
@@ -311,9 +305,8 @@
     },
     B: {
       name: "leefstijlcoach",
-      short: "Gezond gedrag en welzijn begeleiden",
       what: `<p>Een leefstijlcoach helpt mensen gezonder te leven op het gebied van voeding, beweging, stress, ontspanning en slaap. Dat doe je vooral met gesprekken, het samen stellen van doelen en het begeleiden van veranderingen in gewoontes.</p>
-             <p>In de opleiding leer je gedrag en motivatie begrijpen, gesprekstechnieken gebruiken en gezondheid vanuit een breed perspectief bekijken. Je werkt ook met sport- en beweeg-onderdelen, zodat je weet hoe beweging werkt.</p>`,
+             <p>In de opleiding leer je gedrag en motivatie begrijpen, gesprekstechnieken gebruiken en gezondheid vanuit een breed perspectief bekijken. Je werkt ook met sport- en beweegonderdelen, zodat je weet hoe beweging werkt.</p>`,
       fits: `<p>Dit profiel past bij jou als je belangstelling hebt voor waarom mensen doen wat ze doen, en je het mooi vindt om iemand te helpen bij een verandering. Je let op welzijn naast fitheid en je legt graag uit hoe gezondheid werkt.</p>`,
       works: `<ul>
         <li>Sportaanbieders en sportverenigingen</li>
@@ -332,18 +325,19 @@
     }
   };
 
+  // picks[i] = "A" of "B" (de gekozen kant van paar i), of null
   let current = 0;
-  let answers = new Array(N).fill(null);
+  let picks = new Array(N).fill(null);
   let busy = false;
   let lastScores = null;
 
   const $ = id => document.getElementById(id);
 
-  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ current, answers })); } catch (e) {} }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ current, picks })); } catch (e) {} }
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-      if (d && Array.isArray(d.answers) && d.answers.length === N) return d;
+      if (d && Array.isArray(d.picks) && d.picks.length === N) return d;
     } catch (e) {}
     return null;
   }
@@ -362,7 +356,7 @@
     toast._t = setTimeout(() => t.classList.remove("show"), 2300);
   }
 
-  const answeredCount = () => answers.filter(v => v !== null).length;
+  const answeredCount = () => picks.filter(v => v !== null).length;
   const allAnswered = () => answeredCount() === N;
 
   function buildPath() {
@@ -375,36 +369,45 @@
     }
   }
 
-  // Bolletjes krijgen één neutrale kleur, zodat je niet ziet welk profiel een stelling telt.
+  // Welke kant (links of rechts) toont A: wisselt per paar, zodat positie je keuze niet stuurt.
+  const aOnLeft = i => i % 2 === 0;
+
   function renderQuiz() {
     const done = answeredCount();
-    $("progressText").textContent = `Stelling ${current + 1}`;
+    $("progressText").textContent = `Keuze ${current + 1}`;
     $("pctText").textContent = Math.round((done / N) * 100) + "% ingevuld";
     $("bar").style.width = (done / N) * 100 + "%";
-    $("qnum").textContent = `Stelling ${current + 1}`;
-    $("question").textContent = QUESTIONS[current].q;
+    $("qnum").textContent = `Keuze ${current + 1}`;
     $("back").disabled = current === 0;
 
     document.querySelectorAll("#path .dot").forEach((d, i) => {
-      d.className = "dot" + (answers[i] !== null ? " done" : "") + (i === current ? " current" : "");
+      d.className = "dot" + (picks[i] !== null ? " done" : "") + (i === current ? " current" : "");
     });
 
-    const box = $("answers");
+    const pair = PAIRS[current];
+    const left = aOnLeft(current) ? { side: "A", text: pair.a } : { side: "B", text: pair.b };
+    const right = aOnLeft(current) ? { side: "B", text: pair.b } : { side: "A", text: pair.a };
+    const box = $("choices");
     box.innerHTML = "";
-    LABELS.forEach((label, idx) => {
-      const val = idx + 1;
+    [left, right].forEach((opt, idx) => {
+      if (idx === 1) {
+        const or = document.createElement("div");
+        or.className = "or";
+        or.textContent = "of";
+        box.appendChild(or);
+      }
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "answer" + (answers[current] === val ? " picked" : "");
-      b.innerHTML = `<span class="n">${val}</span><span>${label}</span>`;
-      b.addEventListener("click", () => pick(val));
+      b.className = "choice" + (picks[current] === opt.side ? " picked" : "");
+      b.innerHTML = `<span class="tag">Situatie ${idx === 0 ? "1" : "2"}</span><span class="text">${opt.text}</span>`;
+      b.addEventListener("click", () => pick(opt.side));
       box.appendChild(b);
     });
   }
 
-  function pick(val) {
+  function pick(side) {
     if (busy) return;
-    answers[current] = val;
+    picks[current] = side;
     save();
     renderQuiz();
     busy = true;
@@ -416,26 +419,27 @@
       current = nextUnanswered(current);
       renderQuiz();
       save();
-    }, 340);
+    }, 360);
   }
 
   function nextUnanswered(from) {
-    for (let i = from + 1; i < N; i++) if (answers[i] === null) return i;
-    for (let i = 0; i < N; i++) if (answers[i] === null) return i;
+    for (let i = from + 1; i < N; i++) if (picks[i] === null) return i;
+    for (let i = 0; i < N; i++) if (picks[i] === null) return i;
     return Math.min(from + 1, N - 1);
   }
 
   function goBack() { if (current > 0) { current--; renderQuiz(); save(); } }
 
+  // Percentage = aandeel keuzes voor elk profiel. Met 30 keuzes is elke stap 3,3%.
   function scores() {
     let a = 0, b = 0;
-    QUESTIONS.forEach((item, i) => { if (item.p === "A") a += answers[i]; else b += answers[i]; });
-    return { a, b };
+    picks.forEach(p => { if (p === "A") a++; else if (p === "B") b++; });
+    const pctA = Math.round((a / N) * 100);
+    return { a, b, pctA, pctB: 100 - pctA };
   }
 
   function renderProfile(key) {
     const P = PROFILE[key];
-    const other = key === "A" ? "B" : "A";
     const pct = key === "A" ? lastScores.pctA : lastScores.pctB;
     document.querySelectorAll(".pcard").forEach(c => c.classList.toggle("active", c.dataset.profile === key));
     $("profilePanel").innerHTML = `
@@ -452,38 +456,36 @@
         ${P.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener"><strong>${l.title}</strong><span>${l.desc}</span></a>`).join("")}
       </div>
       <p class="small" style="margin-top:14px">Wil je ook het andere profiel bekijken? Klik dan op de andere kaart hierboven.</p>`;
-    $("profilePanel").dataset.profile = other;
     $("profilePanel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function finish() {
-    const { a, b } = scores();
-    const pctA = Math.round((a / (a + b)) * 100);
-    const pctB = 100 - pctA;
-    const diff = Math.abs(pctA - pctB);
-    const lead = pctA >= pctB ? "A" : "B";
+    const s = scores();
+    lastScores = s;
+    const lead = s.pctA >= s.pctB ? "A" : "B";
     const other = lead === "A" ? "B" : "A";
-    lastScores = { pctA, pctB };
+    const leadPct = lead === "A" ? s.pctA : s.pctB;
+    const diff = Math.abs(s.pctA - s.pctB);
 
     show("s-result");
-    countUp($("pctA"), pctA);
-    countUp($("pctB"), pctB);
-    $("barA").style.width = pctA + "%";
-    $("barB").style.width = pctB + "%";
+    countUp($("pctA"), s.pctA);
+    countUp($("pctB"), s.pctB);
+    $("barA").style.width = s.pctA + "%";
+    $("barB").style.width = s.pctB + "%";
 
     let headline, body;
-    if (diff <= 9) {
+    if (diff <= 20) {
       headline = "Je past bij beide profielen";
-      body = `<p>Je antwoorden liggen dicht bij elkaar. Dat betekent dat je beide kanten interessant vindt, of dat je nog niet precies weet wat je het liefst doet. Dat is niet vreemd op dit moment in je opleiding.</p>
+      body = `<p>Je keuzes zijn redelijk verdeeld (${s.pctA}% bewegingsagoog, ${s.pctB}% leefstijlcoach). Dat betekent dat je beide kanten interessant vindt, of dat je nog niet precies weet wat je het liefst doet. Dat is niet vreemd op dit moment in je opleiding.</p>
               <p>Veel coaches werken juist op het raakvlak van bewegen en gedrag. Bekijk beide profielen hieronder en bespreek met je mentor welke kant je het meest aanspreekt.</p>`;
-    } else if (diff <= 19) {
-      headline = `Een lichte voorkeur voor ${PROFILE[lead].name} (${lead === "A" ? pctA : pctB}%)`;
-      body = `<p>Je antwoorden hellen iets meer naar ${PROFILE[lead].name} over, maar het verschil is niet groot. Je kunt je ook goed in ${PROFILE[other].name} vinden.</p>
-              <p>Gebruik deze uitslag als startpunt voor een gesprek, niet als eindoordeel.</p>`;
+    } else if (diff <= 50) {
+      headline = `Een duidelijke voorkeur voor ${PROFILE[lead].name} (${leadPct}%)`;
+      body = `<p>Je koos vaker voor de situaties die bij ${PROFILE[lead].name} horen. Dat geeft een duidelijke richting, maar je keuzes laten ook zien dat ${PROFILE[other].name} niet helemaal uit beeld is.</p>
+              <p>Gebruik deze uitslag als startpunt voor een gesprek met je mentor.</p>`;
     } else {
-      headline = `Duidelijke voorkeur voor ${PROFILE[lead].name} (${lead === "A" ? pctA : pctB}%)`;
-      body = `<p>Je antwoorden passen duidelijk beter bij ${PROFILE[lead].name} dan bij ${PROFILE[other].name}. Dat geeft een sterke aanwijzing over waar je energie van krijgt.</p>
-              <p>Dit is een momentopname. Vraag je mentor of je antwoorden kloppen met wat je echt in je werk wilt doen.</p>`;
+      headline = `Een sterke voorkeur voor ${PROFILE[lead].name} (${leadPct}%)`;
+      body = `<p>Je koos bijna steeds voor de situaties die bij ${PROFILE[lead].name} horen. Dat geeft een sterke aanwijzing over waar je energie van krijgt.</p>
+              <p>Dit is een momentopname. Vraag je mentor of je keuzes kloppen met wat je echt in je werk wilt doen.</p>`;
     }
     $("verdictPanel").innerHTML = `<h3>${headline}</h3>${body}`;
     renderProfile(lead);
@@ -534,27 +536,29 @@
 
   $("startBtn").addEventListener("click", () => {
     const saved = load();
-    if (saved) { answers = saved.answers; current = nextUnanswered(-1); }
+    if (saved) { picks = saved.picks; current = nextUnanswered(-1); }
     buildPath(); renderQuiz(); show("s-quiz");
     if (saved && answeredCount() > 0) toast("Welkom terug. Je gaat verder waar je gebleven was.");
   });
   $("back").addEventListener("click", goBack);
   $("review").addEventListener("click", () => { buildPath(); renderQuiz(); show("s-quiz"); });
   $("restart").addEventListener("click", () => {
-    answers = new Array(N).fill(null); current = 0; lastScores = null; clearSave();
+    picks = new Array(N).fill(null); current = 0; lastScores = null; clearSave();
     buildPath(); renderQuiz(); show("s-quiz");
   });
   document.addEventListener("keydown", e => {
     if (!$("s-quiz").classList.contains("active")) return;
-    if (/^[1-5]$/.test(e.key)) pick(Number(e.key));
+    const pair = PAIRS[current];
+    if (e.key === "1") pick(aOnLeft(current) ? "A" : "B");
+    else if (e.key === "2") pick(aOnLeft(current) ? "B" : "A");
     else if (e.key === "ArrowLeft" || e.key === "Backspace") goBack();
   });
 
   const saved = load();
-  if (saved && saved.answers.some(v => v !== null) && saved.answers.some(v => v === null)) {
-    const n = saved.answers.filter(v => v !== null).length;
+  if (saved && saved.picks.some(v => v !== null) && saved.picks.some(v => v === null)) {
+    const n = saved.picks.filter(v => v !== null).length;
     $("resumeNote").hidden = false;
-    $("resumeNote").textContent = `Je hebt al ${n} van ${N} stellingen beantwoord. Je kunt verder gaan waar je was.`;
+    $("resumeNote").textContent = `Je hebt al ${n} van ${N} keuzes gemaakt. Je kunt verder gaan waar je was.`;
     $("startBtn").textContent = "Ga verder";
   }
   buildPath();
